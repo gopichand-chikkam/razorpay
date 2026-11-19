@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: razorpay
+  datasource:
+    url: jdbc:postgresql://localhost:5432/razorpay
+    username: postgres
+    password: 123456
+    driver-class-name: org.postgresql.Driver
