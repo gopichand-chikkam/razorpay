@@ -1,4 +1,4 @@
-package com.googlerman.razorpay.operations;
+package com.googlerman.razorpay.operations.entity;
 
 import com.googlerman.razorpay.common.enums.WebHookEventStatus;
 import jakarta.persistence.*;

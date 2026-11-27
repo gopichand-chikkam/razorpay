@@ -1,9 +1,7 @@
-package com.googlerman.razorpay.operations;
+package com.googlerman.razorpay.operations.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.util.UUID;
 
 @Entity
 @Getter
