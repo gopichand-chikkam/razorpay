@@ -9,12 +9,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.LocalDateTime;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler{
+public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateFoundException.class)
-        public ResponseEntity<ErrorResponse> handleDuplicateFoundException(DuplicateFoundException e){
-        ErrorResponse errorResponse= ErrorResponse.of(e.getErrorCode(), e.getMessage(), LocalDateTime.now());
-        return new ResponseEntity<>(errorResponse,HttpStatus.CONFLICT);
+    public ResponseEntity<ErrorResponse> handleDuplicateFoundException(DuplicateFoundException e) {
+        ErrorResponse errorResponse = ErrorResponse.of(e.getErrorCode(), e.getMessage(), LocalDateTime.now());
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+
+    public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException e) {
+        return new ResponseEntity<>(ErrorResponse.of(HttpStatus.NOT_FOUND.toString(), e.getMessage(), LocalDateTime.now()), HttpStatus.NOT_FOUND);
     }
 
 }

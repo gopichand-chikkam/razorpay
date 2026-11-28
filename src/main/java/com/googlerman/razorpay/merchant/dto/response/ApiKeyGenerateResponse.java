@@ -1,4 +1,8 @@
 package com.googlerman.razorpay.merchant.dto.response;
 
-public record ApiKeyGenerateResponse() {
+import com.googlerman.razorpay.common.enums.Environment;
+
+import java.util.UUID;
+
+public record ApiKeyGenerateResponse(UUID merchantId, String apiKey, String apiPassword, Environment environment) {
 }

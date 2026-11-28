@@ -30,6 +30,9 @@ public class ApiKey {
     @Column(nullable = false,length = 200)
     private String keySecretHash;
 
+    @Column(nullable = false,length = 200)
+    private String previousKeySecretHash;
+
     private String webhookSecretHash;
 
     @Enumerated(EnumType.STRING)
@@ -37,7 +40,8 @@ public class ApiKey {
     private Environment environment;
 
     @Column(nullable = false)
-    private boolean enabled;
+    @Builder.Default
+    private boolean enabled=true;
 
     private LocalDateTime lastUsedAt;
 
