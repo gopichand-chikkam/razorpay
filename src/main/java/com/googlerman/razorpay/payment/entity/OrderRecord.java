@@ -1,5 +1,6 @@
 package com.googlerman.razorpay.payment.entity;
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import com.googlerman.razorpay.common.entity.Money;
 import com.googlerman.razorpay.common.enums.OrderStatus;
 import jakarta.persistence.*;
@@ -18,7 +19,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Builder
 @Table(name = "order_record")
-public class OrderRecord {
+public class OrderRecord extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -33,7 +34,11 @@ public class OrderRecord {
     @Column(nullable = false, length = 20)
     private OrderStatus orderStatus;
 
+    @Column(length = 100)
+    private String receipt;
+
     @Column(nullable = false)
+    @Builder.Default
     private Integer attempts = 0;
 
     @JdbcTypeCode(

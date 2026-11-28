@@ -1,5 +1,6 @@
 package com.googlerman.razorpay.payment.entity;
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import com.googlerman.razorpay.common.enums.PaymentEvent;
 import com.googlerman.razorpay.common.enums.PaymentStatus;
 import jakarta.persistence.*;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Builder
 @Table(name = "payment_transition_log")
-public class PaymentTransitionLog {
+public class PaymentTransitionLog extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

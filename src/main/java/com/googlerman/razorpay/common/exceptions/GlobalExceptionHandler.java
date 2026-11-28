@@ -18,9 +18,14 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-
     public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException e) {
         return new ResponseEntity<>(ErrorResponse.of(HttpStatus.NOT_FOUND.toString(), e.getMessage(), LocalDateTime.now()), HttpStatus.NOT_FOUND);
     }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBusinessException(BusinessException e) {
+        return new ResponseEntity<>(ErrorResponse.of(HttpStatus.ACCEPTED.toString(), e.getMessage(), LocalDateTime.now()), HttpStatus.ACCEPTED);
+    }
+
 
 }

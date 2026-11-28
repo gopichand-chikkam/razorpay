@@ -1,6 +1,7 @@
 package com.googlerman.razorpay.payment.entity;
 
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import com.googlerman.razorpay.common.entity.Money;
 import com.googlerman.razorpay.common.enums.PaymentMethod;
 import com.googlerman.razorpay.common.enums.PaymentStatus;
@@ -20,7 +21,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Builder
 @Table(name = "payment")
-public class Payment {
+public class Payment extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

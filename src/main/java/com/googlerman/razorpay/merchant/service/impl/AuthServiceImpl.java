@@ -36,7 +36,6 @@ public class AuthServiceImpl implements AuthService {
                 .business_name(request.businessName())
                 .business_type(request.businessType())
                 .status(MerchantStatus.PENDING_KYC)
-                .created_at(LocalDateTime.now())
                 .build();
 
         merchant = merchantRepository.save(merchant);

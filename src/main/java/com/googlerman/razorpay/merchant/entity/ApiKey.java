@@ -1,6 +1,7 @@
 package com.googlerman.razorpay.merchant.entity;
 
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import com.googlerman.razorpay.common.enums.Environment;
 import jakarta.persistence.*;
 import lombok.*;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Builder
 @Table(name = "api_key")
-public class ApiKey {
+public class ApiKey extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -30,7 +31,7 @@ public class ApiKey {
     @Column(nullable = false,length = 200)
     private String keySecretHash;
 
-    @Column(nullable = false,length = 200)
+    @Column( length = 200)
     private String previousKeySecretHash;
 
     private String webhookSecretHash;
@@ -45,7 +46,6 @@ public class ApiKey {
 
     private LocalDateTime lastUsedAt;
 
-    private LocalDateTime createdAt;
     private LocalDateTime rotatedAt;
     private LocalDateTime gracePeriodExpiresAt;
 

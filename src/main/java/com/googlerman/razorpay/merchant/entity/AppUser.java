@@ -1,5 +1,6 @@
 package com.googlerman.razorpay.merchant.entity;
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import com.googlerman.razorpay.common.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.*;
@@ -14,7 +15,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @Table(name = "app_user")
-public class AppUser {
+public class AppUser extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -28,9 +29,7 @@ public class AppUser {
     private UserRole userRole;
 
 
-    private LocalDateTime createdAt;
 
-    private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "merchant_id")

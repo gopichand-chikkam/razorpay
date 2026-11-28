@@ -1,6 +1,7 @@
 package com.googlerman.razorpay.merchant.entity;
 
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import com.googlerman.razorpay.common.enums.BusinessType;
 import com.googlerman.razorpay.common.enums.MerchantStatus;
 import jakarta.persistence.*;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Builder
 @Table(name = "merchant")
-public class Merchant {
+public class Merchant extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -50,8 +51,6 @@ public class Merchant {
     private String settlement_ifsc;
     @Column(length = 20)
     private String settlement_account_holder_name;
-    private LocalDateTime created_at;
-    private LocalDateTime updated_at;
     private String created_by;
     private String updated_by;
 

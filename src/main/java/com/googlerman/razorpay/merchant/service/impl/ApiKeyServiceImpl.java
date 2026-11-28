@@ -37,7 +37,6 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 .keyId(keyId)
                 .merchant(merchant)
                 .environment(apiKeyCreationRequest.environment())
-                .createdAt(LocalDateTime.now())
                 .build();
         apiKey = apiKeyRepository.save(apiKey);
 

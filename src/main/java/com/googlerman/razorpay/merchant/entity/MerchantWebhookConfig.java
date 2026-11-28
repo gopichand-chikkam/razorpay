@@ -1,5 +1,6 @@
 package com.googlerman.razorpay.merchant.entity;
 
+import com.googlerman.razorpay.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -12,7 +13,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Builder
 @Table(name = "merchant_webhook_config")
-public class MerchantWebhookConfig {
+public class MerchantWebhookConfig extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
