@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public record OrderResponse(UUID orderId, UUID merchantId, String recept, Money amount, Map<String, Object> notes,
+public record OrderResponse(UUID orderId, UUID merchantId, String recept, Money amount,    Map<String, Object> notes,
                             OrderStatus orderStatus, Integer attempts, LocalDateTime expiresAt,
                             LocalDateTime createdAt) {
 }
