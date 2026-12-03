@@ -11,6 +11,7 @@ public class CardPaymentProcessor implements PaymentProcessor {
     public PaymentProcessorResponse charge(PaymentProcessorRequest paymentProcessorRequest) {
 
         //Todo implement CardPaymentProcessor
-        return new PaymentProcessorResponse.Pending();
+       // return new PaymentProcessorResponse.Pending();
+        return null;
     }
 }
