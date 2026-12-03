@@ -11,7 +11,9 @@ import com.googlerman.razorpay.payment.processor.strategy.PaymentProcessor;
 import com.googlerman.razorpay.payment.processor.strategy.PaymentProcessorRouter;
 import com.googlerman.razorpay.payment.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
+@Component
 @RequiredArgsConstructor
 public class CardPaymentAdapter implements PaymentAdapter {
 

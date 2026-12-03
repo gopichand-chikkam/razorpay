@@ -15,7 +15,7 @@ public class PaymentProcessorRouter {
 
     final private Map<PaymentMethod, PaymentProcessor> paymentProcessorMapping;
 
-    public PaymentProcessorResponse makePayment(PaymentProcessorRequest request) {
+    public PaymentProcessorResponse charge(PaymentProcessorRequest request) {
         PaymentProcessor paymentProcessor = paymentProcessorMapping.get(request.method());
 
         if (paymentProcessor == null) throw new IllegalArgumentException("paymentMethod Details are invalid");

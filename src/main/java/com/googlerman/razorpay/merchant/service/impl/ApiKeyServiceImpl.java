@@ -23,15 +23,15 @@ import java.util.UUID;
 public class ApiKeyServiceImpl implements ApiKeyService {
     private final MerchantRepository merchantRepository;
     private final ApiKeyRepository apiKeyRepository;
-    private final Randomizer randomizer = new Randomizer();
+
 
     @Override
     @Transactional
     public ApiKeyGenerateResponse createKey(UUID merchantId, ApiKeyCreationRequest apiKeyCreationRequest) {
         ;
         Merchant merchant = merchantRepository.findById(merchantId).orElseThrow(() -> new ResourceNotFoundException("Merchant With is UUID is not exists"));
-        String keyId = "rzr_" + apiKeyCreationRequest.environment().toString().toLowerCase() + randomizer.getRandomSecretKey(24);
-        String secretKey = randomizer.getRandomSecretKey(32);
+        String keyId = "rzr_" + apiKeyCreationRequest.environment().toString().toLowerCase() + Randomizer.getRandomSecretKey(24);
+        String secretKey = Randomizer.getRandomSecretKey(32);
         ApiKey apiKey = ApiKey.builder()
                 .keySecretHash(secretKey)
                 .keyId(keyId)
@@ -73,7 +73,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                         k.getMerchant().getId().equals(merchantId)
                 ).orElseThrow(() -> new ResourceNotFoundException("enter valid apiKeyDetails"));
 
-        String newSecretHashKey = randomizer.getRandomSecretKey(32);
+        String newSecretHashKey = Randomizer.getRandomSecretKey(32);
 
         apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());
         apiKey.setKeySecretHash(newSecretHashKey);

@@ -1,7 +1,17 @@
 package com.googlerman.razorpay.payment.gateway.dto;
 
-public sealed interface PaymentResult permits PaymentResult.Pending, PaymentResult.Failure {
+public sealed interface PaymentResult permits PaymentResult.Pending, PaymentResult.Failure, PaymentResult.Success {
 
-   public record Pending(String registrationReference)implements PaymentResult{};
-    public  record Failure(String errorCode,String errorDescription)implements  PaymentResult{};
+    record Pending(String registrationReference) implements PaymentResult {
+    }
+
+
+    record Failure(String errorCode, String errorDescription) implements PaymentResult {
+    }
+
+
+    record Success(String bankReference) implements PaymentResult {
+    }
+
+
 }

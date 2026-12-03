@@ -56,13 +56,16 @@ public class PaymentServiceImpl implements PaymentService {
 
         PaymentAdapterRequest paymentAdapterRequest = new PaymentAdapterRequest(
                 orderRecord.getId(),
+                payment.getId(),
                 merchantId,
+                payment.getAmount(),
                 request.method(),
                 request.methodDetails());
 
         PaymentResult paymentResult = paymentGateWayRouter.initiate(paymentAdapterRequest);
 
         switch (paymentResult) {
+            case PaymentResult.Success success -> payment.setBankReference(success.bankReference());
             case PaymentResult.Pending pending -> payment.setProcessorReference(pending.registrationReference());
             case PaymentResult.Failure failure -> {
                 payment.setPaymentStatus(PaymentStatus.FAILED);
