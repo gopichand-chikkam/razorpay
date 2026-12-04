@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -48,5 +50,10 @@ public class UpiPaymentAdapter implements PaymentAdapter {
             log.info("Upi failed, paymentId:{}", paymentAdapterRequest.paymentId());
             return new PaymentResult.Failure("Upi Failed",e.getMessage());
         }
+    }
+
+    @Override
+    public PaymentResult capture(UUID paymentID) {
+        return new PaymentResult.Success("UPI_REF");
     }
 }

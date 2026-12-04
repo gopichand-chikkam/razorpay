@@ -13,6 +13,8 @@ import com.googlerman.razorpay.payment.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
 @RequiredArgsConstructor
 public class CardPaymentAdapter implements PaymentAdapter {
@@ -24,5 +26,10 @@ public class CardPaymentAdapter implements PaymentAdapter {
 
 
 
+    }
+
+    @Override
+    public PaymentResult capture(UUID paymentID) {
+        return null;
     }
 }

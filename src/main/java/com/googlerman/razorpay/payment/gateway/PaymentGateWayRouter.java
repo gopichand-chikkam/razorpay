@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -19,6 +20,17 @@ public class PaymentGateWayRouter {
     public PaymentResult initiate(PaymentAdapterRequest paymentAdapterRequest) {
 
         PaymentAdapter paymentAdapter = paymentAdapters.get(paymentAdapterRequest.paymentMethod());
+        if (paymentAdapter == null) {
+            throw new IllegalArgumentException("No payment adapter registered for method" + paymentAdapterRequest.method());
+        }
         return paymentAdapter.initiate(paymentAdapterRequest);
+    }
+
+    public PaymentResult capture(PaymentMethod paymentMethod, UUID paymentId) {
+        PaymentAdapter paymentAdapter = paymentAdapters.get(paymentMethod);
+        if (paymentAdapter == null) {
+            throw new IllegalArgumentException("No payment adapter registered for method" + paymentMethod);
+        }
+        return paymentAdapter.capture(paymentId);
     }
 }

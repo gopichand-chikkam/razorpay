@@ -27,5 +27,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(ErrorResponse.of(HttpStatus.ACCEPTED.toString(), e.getMessage(), LocalDateTime.now()), HttpStatus.ACCEPTED);
     }
 
+    @ExceptionHandler(InvalidStateTransitionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidStateTransitionException(InvalidStateTransitionException e) {
+        return new ResponseEntity<>(ErrorResponse.of(HttpStatus.CONFLICT.toString(), e.getMessage(), LocalDateTime.now()), HttpStatus.CONFLICT);
+    }
+
 
 }
