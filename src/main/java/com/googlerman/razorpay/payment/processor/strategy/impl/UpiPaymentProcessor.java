@@ -27,6 +27,6 @@ public class UpiPaymentProcessor implements PaymentProcessor {
 
         String redirectRef = "BANK_REF" + processorRef;
 
-        return new PaymentProcessorResponse.Success(processorRef, redirectRef);
+        return new PaymentProcessorResponse.Pending(processorRef);
     }
 }

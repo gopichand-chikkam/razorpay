@@ -26,8 +26,8 @@ public class CardToken extends BaseEntity {
      @JoinColumn(name = "vault_card_id",nullable = false)
      private VaultCard vaultCard;
 
-     private UUID customer_id;
-     private UUID merchant_id;
+     private UUID customerId;
+     private UUID merchantId;
 
      private LocalDateTime revokedAt;
 }

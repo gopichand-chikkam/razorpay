@@ -2,6 +2,7 @@ package com.googlerman.razorpay.vault.entity;
 
 
 import com.googlerman.razorpay.common.entity.BaseEntity;
+import com.googlerman.razorpay.common.enums.CardBrand;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -31,7 +32,8 @@ public class VaultCard extends BaseEntity {
     @Column(nullable = false)
     private byte[] encryptedDek;
     @Column(nullable = false)
-    private String brand;
+    @Enumerated(EnumType.STRING)
+    private CardBrand brand;
     @Column(nullable = false)
     private String expiryMonth;
     @Column(nullable = false)
