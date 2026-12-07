@@ -10,4 +10,6 @@ public interface PaymentService {
     PaymentResponse initiatePayment(PaymentInitRequest request, UUID merchantId);
 
     PaymentResponse capture(UUID merchantId, UUID paymentId);
+
+    void resolveAuthorization(UUID id, boolean approve, String bankRef, String  errorCode, String errorDescription);
 }

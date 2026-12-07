@@ -2,7 +2,6 @@ package com.googlerman.razorpay.payment.service.impl;
 
 import com.googlerman.razorpay.common.enums.OrderStatus;
 import com.googlerman.razorpay.common.enums.PaymentEvent;
-import com.googlerman.razorpay.common.enums.PaymentMethod;
 import com.googlerman.razorpay.common.enums.PaymentStatus;
 import com.googlerman.razorpay.common.exceptions.BusinessException;
 import com.googlerman.razorpay.common.exceptions.ResourceNotFoundException;
@@ -108,5 +107,10 @@ public class PaymentServiceImpl implements PaymentService {
 
         payment = paymentRepository.save(payment);
         return paymentMapper.toResponse(payment);
+    }
+
+    @Override
+    public void resolveAuthorization(UUID id, boolean approve, String bankRef, String errorCode, String errorDescription) {
+
     }
 }
