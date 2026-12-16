@@ -52,8 +52,10 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = Payment.builder()
                 .merchantId(merchantId)
                 .order(orderRecord)
+                .idempotencyKey(orderRecord.getReceipt())
                 .amount(orderRecord.getAmount())
                 .paymentStatus(PaymentStatus.CREATED)
+                .paymentMethod(request.method())
                 .methodDetails(request.methodDetails())
                 .build();
 
@@ -66,7 +68,7 @@ public class PaymentServiceImpl implements PaymentService {
                 payment.getAmount(),
                 request.method(),
                 request.methodDetails());
-
+        paymentTransitionLogService.apply(payment,PaymentEvent.AUTHORIZE_ATTEMPT);
         PaymentResult paymentResult = paymentGateWayRouter.initiate(paymentAdapterRequest);
 
         switch (paymentResult) {
@@ -110,7 +112,30 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public void resolveAuthorization(UUID id, boolean approve, String bankRef, String errorCode, String errorDescription) {
+    public void resolveAuthorization(UUID paymentId, boolean approve, String bankRef, String errorCode, String errorDescription) {
+        Payment payment = paymentRepository.findById(paymentId).orElseThrow(() -> new ResourceNotFoundException("Payment is not exists with this Id:" + paymentId));
+        OrderRecord orderRecord = payment.getOrder();
+        if (approve) {
+
+            paymentTransitionLogService.apply(payment, PaymentEvent.AUTHORIZE_SUCCESS);
+            payment.setBankReference(bankRef);
+            payment.setAuthorizedAt(LocalDateTime.now());
+
+            paymentTransitionLogService.apply(payment, PaymentEvent.CAPTURE_REQUEST);
+            PaymentResult captureResult = paymentGateWayRouter.capture(payment.getPaymentMethod(), paymentId);
+            if (captureResult instanceof PaymentResult.Success success) {
+                paymentTransitionLogService.apply(payment, PaymentEvent.CAPTURE_SUCCESS);
+                orderRecord.setOrderStatus(OrderStatus.PAID);
+            } else if (captureResult instanceof PaymentResult.Failure failure) {
+                paymentTransitionLogService.apply(payment, PaymentEvent.CAPTURE_FAIL);
+                payment.setErrorCode(failure.errorCode());
+                payment.setErrorDescription(failure.errorDescription());
+            }
+        } else {
+            paymentTransitionLogService.apply(payment, PaymentEvent.AUTHORIZE_FAIL);
+            payment.setErrorCode(errorCode);
+            payment.setErrorDescription(errorDescription);
+        }
 
     }
 }

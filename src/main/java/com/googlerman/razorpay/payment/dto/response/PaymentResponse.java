@@ -15,7 +15,7 @@ public record PaymentResponse(
         UUID merchantId,
         Money amount,
         PaymentStatus paymentStatus,
-        PaymentMethod method,
+        PaymentMethod paymentMethod,
         Map<String, Object> methodDetails,
         String errorCode,
         String errorDescription,

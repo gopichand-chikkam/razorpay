@@ -21,7 +21,7 @@ public class PaymentGateWayRouter {
 
         PaymentAdapter paymentAdapter = paymentAdapters.get(paymentAdapterRequest.paymentMethod());
         if (paymentAdapter == null) {
-            throw new IllegalArgumentException("No payment adapter registered for method" + paymentAdapterRequest.method());
+            throw new IllegalArgumentException("No payment adapter registered for paymentMethod" + paymentAdapterRequest.method());
         }
         return paymentAdapter.initiate(paymentAdapterRequest);
     }
@@ -29,7 +29,7 @@ public class PaymentGateWayRouter {
     public PaymentResult capture(PaymentMethod paymentMethod, UUID paymentId) {
         PaymentAdapter paymentAdapter = paymentAdapters.get(paymentMethod);
         if (paymentAdapter == null) {
-            throw new IllegalArgumentException("No payment adapter registered for method" + paymentMethod);
+            throw new IllegalArgumentException("No payment adapter registered for paymentMethod" + paymentMethod);
         }
         return paymentAdapter.capture(paymentId);
     }

@@ -16,7 +16,7 @@ import java.util.UUID;
 public class PaymentController {
 
     private final PaymentService paymentService;
-     UUID merchantId= UUID.randomUUID();
+    private final UUID merchantId = UUID.fromString("b3f34ee4-546e-49e6-a454-12afb6b79e78");//Todo change this merchantId from merchant context ApiKey
     @PostMapping("/intiate")
     public ResponseEntity<PaymentResponse> initiatePayment(@RequestBody PaymentInitRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.initiatePayment(request,merchantId));

@@ -19,12 +19,12 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderService orderService;
-    private final UUID merchantId = UUID.randomUUID();//Todo change this merchantId from merchant context ApiKey
+    private final UUID merchantId = UUID.fromString("c57ab0d6-b0ba-4279-aaf7-1c037ba4da33");//Todo change this merchantId from merchant context ApiKey
 
 
     @PostMapping("/createOrder")
     public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody OrderRequest orderRequest) {
-        UUID merchantId = orderRequest.merchantId();//Todo change this merchantId from merchant context ApiKey
+        //UUID merchantId = orderRequest.merchantId();//Todo change this merchantId from merchant context ApiKey
         return ResponseEntity.ok(orderService.createOrder(orderRequest, merchantId));
     }
 

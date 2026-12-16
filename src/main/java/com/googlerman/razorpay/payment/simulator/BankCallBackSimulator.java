@@ -11,6 +11,9 @@ import com.googlerman.razorpay.payment.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,16 +21,22 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 @Slf4j
+@EnableScheduling
+@Component
 public class BankCallBackSimulator {
     private final PaymentRepository paymentRepository;
     private final SimulatorConfig simulatorConfig;
     private final SimulatorConfig.MethodSimulatorConfig methodSimulatorConfig;
     private final PaymentService paymentService;
 
+     @Scheduled(fixedDelayString = "5000")
     public void processCallBacks() {
+
         LocalDateTime globalWindow = LocalDateTime.now().minusSeconds(1);
 
         List<Payment> authorizingPayments = paymentRepository.findByPaymentStatusAndCreatedAtBefore(PaymentStatus.AUTHORIZING, globalWindow);
+
+        log.info("Simulating payments {} payments",authorizingPayments.size());
 
         for (Payment payment : authorizingPayments) {
             simulateCallBack(payment);

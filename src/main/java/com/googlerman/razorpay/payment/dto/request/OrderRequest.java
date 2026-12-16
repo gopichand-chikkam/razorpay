@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public record OrderRequest(
-        UUID merchantId,
+//        UUID merchantId,
         @NotNull(message = "amount is required")
                            Money amount,
                            String receipt,
