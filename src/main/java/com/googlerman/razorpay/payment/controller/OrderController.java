@@ -19,7 +19,7 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderService orderService;
-    private final UUID merchantId = UUID.fromString("c57ab0d6-b0ba-4279-aaf7-1c037ba4da33");//Todo change this merchantId from merchant context ApiKey
+    private final UUID merchantId = UUID.fromString("f71519bc-bd35-41ca-83b1-2e55e7f2624a");//Todo change this merchantId from merchant context ApiKey
 
 
     @PostMapping("/createOrder")
@@ -30,7 +30,6 @@ public class OrderController {
 
     @GetMapping("/{orderId}")
     public ResponseEntity<OrderResponse> getByOrderId(@PathVariable UUID orderId) {
-
         return ResponseEntity.ok(orderService.getById(merchantId, orderId));
     }
 

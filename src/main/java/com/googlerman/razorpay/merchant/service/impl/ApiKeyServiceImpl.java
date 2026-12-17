@@ -12,6 +12,7 @@ import com.googlerman.razorpay.merchant.repository.MerchantRepository;
 import com.googlerman.razorpay.merchant.service.ApiKeyService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,24 +24,24 @@ import java.util.UUID;
 public class ApiKeyServiceImpl implements ApiKeyService {
     private final MerchantRepository merchantRepository;
     private final ApiKeyRepository apiKeyRepository;
-
+    private final BCryptPasswordEncoder bcrypt= new BCryptPasswordEncoder();
 
     @Override
     @Transactional
     public ApiKeyGenerateResponse createKey(UUID merchantId, ApiKeyCreationRequest apiKeyCreationRequest) {
-        ;
+
         Merchant merchant = merchantRepository.findById(merchantId).orElseThrow(() -> new ResourceNotFoundException("Merchant With is UUID is not exists"));
         String keyId = "rzr_" + apiKeyCreationRequest.environment().toString().toLowerCase() + Randomizer.getRandomSecretKey(24);
         String secretKey = Randomizer.getRandomSecretKey(32);
         ApiKey apiKey = ApiKey.builder()
-                .keySecretHash(secretKey)
+                .keySecretHash(bcrypt.encode(secretKey))
                 .keyId(keyId)
                 .merchant(merchant)
                 .environment(apiKeyCreationRequest.environment())
                 .build();
         apiKey = apiKeyRepository.save(apiKey);
 
-        return new ApiKeyGenerateResponse(merchantId, apiKey.getKeyId(), apiKey.getKeySecretHash(), apiKey.getEnvironment());
+        return new ApiKeyGenerateResponse(merchantId, apiKey.getKeyId(), secretKey, apiKey.getEnvironment());
     }
 
     @Override
@@ -76,7 +77,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         String newSecretHashKey = Randomizer.getRandomSecretKey(32);
 
         apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());
-        apiKey.setKeySecretHash(newSecretHashKey);
+        apiKey.setKeySecretHash(bcrypt.encode(newSecretHashKey));
         apiKey.setGracePeriodExpiresAt(LocalDateTime.now().plusHours(24));
         apiKey.setRotatedAt(LocalDateTime.now());
 
