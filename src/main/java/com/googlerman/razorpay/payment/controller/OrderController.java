@@ -1,5 +1,6 @@
 package com.googlerman.razorpay.payment.controller;
 
+import com.googlerman.razorpay.merchant.security.MerchantContext;
 import com.googlerman.razorpay.payment.dto.request.OrderRequest;
 import com.googlerman.razorpay.payment.dto.response.OrderResponse;
 import com.googlerman.razorpay.payment.dto.response.PaymentResponse;
@@ -19,29 +20,29 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderService orderService;
-    private final UUID merchantId = UUID.fromString("f71519bc-bd35-41ca-83b1-2e55e7f2624a");//Todo change this merchantId from merchant context ApiKey
+    private final MerchantContext merchantContext;
 
 
     @PostMapping("/createOrder")
     public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody OrderRequest orderRequest) {
-        //UUID merchantId = orderRequest.merchantId();//Todo change this merchantId from merchant context ApiKey
-        return ResponseEntity.ok(orderService.createOrder(orderRequest, merchantId));
+
+        return ResponseEntity.ok(orderService.createOrder(orderRequest, merchantContext.getMerchantId()));
     }
 
     @GetMapping("/{orderId}")
     public ResponseEntity<OrderResponse> getByOrderId(@PathVariable UUID orderId) {
-        return ResponseEntity.ok(orderService.getById(merchantId, orderId));
+        return ResponseEntity.ok(orderService.getById(merchantContext.getMerchantId(), orderId));
     }
 
     @DeleteMapping("/{orderId}")
     public ResponseEntity<OrderResponse> cancelOrder(@PathVariable UUID orderId) {
 
-        return ResponseEntity.ok(orderService.cancel(merchantId, orderId));
+        return ResponseEntity.ok(orderService.cancel(merchantContext.getMerchantId(), orderId));
     }
 
     @GetMapping("/allPayments/{orderId}")
     public ResponseEntity<List<PaymentResponse>> getAllPaymentsByOrderID(@PathVariable UUID orderId) {
-        return ResponseEntity.ok(orderService.listPayments(merchantId, orderId));
+        return ResponseEntity.ok(orderService.listPayments(merchantContext.getMerchantId(), orderId));
     }
 
 

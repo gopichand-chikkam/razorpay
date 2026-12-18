@@ -51,8 +51,5 @@ public class OrderRecord extends BaseEntity {
     private LocalDateTime expiredAt;
     private String idempotencyKey;
 
-    private String created_by;
-    private String updated_by;
-
 
 }

@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class WebSecurityConfig {
      private static final String[] JWT_ROUTES={"/v1/auth/**","/v1/merchants/**","/v1/admin/**","/actuator/**"};
      private static final String[] API_KEY_ROUTES={"/v1/order/**","/v1/payment/**","/v1/vault/**"};
+
      private final JwtAuthenticationFilter jwtAuthenticationFilter;
      private final ApiKeyAuthenticationFilter apiKeyAuthenticationFilter;
     @Bean

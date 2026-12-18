@@ -1,5 +1,6 @@
 package com.googlerman.razorpay.payment.controller;
 
+import com.googlerman.razorpay.merchant.security.MerchantContext;
 import com.googlerman.razorpay.payment.dto.request.PaymentInitRequest;
 import com.googlerman.razorpay.payment.dto.response.PaymentResponse;
 import com.googlerman.razorpay.payment.service.PaymentService;
@@ -16,14 +17,15 @@ import java.util.UUID;
 public class PaymentController {
 
     private final PaymentService paymentService;
-    private final UUID merchantId = UUID.fromString("b3f34ee4-546e-49e6-a454-12afb6b79e78");//Todo change this merchantId from merchant context ApiKey
+    private final MerchantContext merchantContext;
+
     @PostMapping("/intiate")
-    public ResponseEntity<PaymentResponse> initiatePayment(@RequestBody PaymentInitRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.initiatePayment(request,merchantId));
+    public ResponseEntity<PaymentResponse> initiatePayment(@RequestBody PaymentInitRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.initiatePayment(request, merchantContext.getMerchantId()));
     }
 
     @PostMapping("/{paymentId}/capture")
-    public ResponseEntity<PaymentResponse>capture(@PathVariable UUID paymentId){
-        return ResponseEntity.ok(paymentService.capture(merchantId,paymentId));
+    public ResponseEntity<PaymentResponse> capture(@PathVariable UUID paymentId) {
+        return ResponseEntity.ok(paymentService.capture(merchantContext.getMerchantId(), paymentId));
     }
 }

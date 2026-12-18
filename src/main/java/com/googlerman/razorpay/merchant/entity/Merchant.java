@@ -51,8 +51,6 @@ public class Merchant extends BaseEntity {
     private String settlement_ifsc;
     @Column(length = 20)
     private String settlement_account_holder_name;
-    private String created_by;
-    private String updated_by;
 
 
 }
