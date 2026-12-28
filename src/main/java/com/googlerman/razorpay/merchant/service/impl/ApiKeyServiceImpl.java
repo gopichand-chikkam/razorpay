@@ -2,6 +2,7 @@ package com.googlerman.razorpay.merchant.service.impl;
 
 import com.googlerman.razorpay.common.exceptions.ResourceNotFoundException;
 import com.googlerman.razorpay.common.utils.Randomizer;
+import com.googlerman.razorpay.merchant.cache.ApiKeyCache;
 import com.googlerman.razorpay.merchant.dto.request.ApiKeyCreationRequest;
 import com.googlerman.razorpay.merchant.dto.response.ApiKeyGenerateResponse;
 import com.googlerman.razorpay.merchant.dto.response.ApiKeyResponse;
@@ -25,6 +26,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
     private final MerchantRepository merchantRepository;
     private final ApiKeyRepository apiKeyRepository;
     private final BCryptPasswordEncoder bcrypt= new BCryptPasswordEncoder();
+    private final ApiKeyCache apiKeyCache;
 
     @Override
     @Transactional
@@ -64,6 +66,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 ).orElseThrow(() -> new ResourceNotFoundException("enter valid apiKeyDetails"));
         apiKey.setEnabled(false);
         apiKeyRepository.save(apiKey);
+        apiKeyCache.evict(apiKey.getKeyId());
     }
 
     @Override
@@ -82,6 +85,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         apiKey.setRotatedAt(LocalDateTime.now());
 
         apiKey = apiKeyRepository.save(apiKey);
+        apiKeyCache.evict(apiKey.getKeyId());
         return new ApiKeyGenerateResponse(apiKey.getMerchant().getId(), apiKey.getKeyId(), apiKey.getKeySecretHash(), apiKey.getEnvironment());
     }
 }

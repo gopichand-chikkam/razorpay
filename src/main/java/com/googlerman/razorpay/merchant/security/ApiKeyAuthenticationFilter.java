@@ -1,5 +1,7 @@
 package com.googlerman.razorpay.merchant.security;
 
+import com.googlerman.razorpay.merchant.cache.ApiKeyCache;
+import com.googlerman.razorpay.merchant.cache.ApiKeyEntry;
 import com.googlerman.razorpay.merchant.entity.ApiKey;
 import com.googlerman.razorpay.merchant.repository.ApiKeyRepository;
 import jakarta.servlet.FilterChain;
@@ -13,14 +15,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.encrypt.BytesEncryptor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.List;
 
@@ -32,9 +32,12 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private static final String BASIC_PREFIX = "Basic ";
 
     private final ApiKeyRepository apiKeyRepository;
-    private final BCryptPasswordEncoder passwordEncoder= new BCryptPasswordEncoder();
-    private final MerchantContext merchantContext;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final HandlerExceptionResolver handlerExceptionResolver;
+
+    private final MerchantContext merchantContext;
+
+    private final ApiKeyCache apiKeyCache;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -55,35 +58,50 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
             String keyId = credentials[0];
             String rawSecret = credentials[1];
-            ApiKey apiKey = apiKeyRepository.findByKeyId(keyId).orElseThrow(() -> new BadRequestException("Invalid or missing API key"));
-            if (!apiKey.isEnabled() || !secretMatches(apiKey, rawSecret)) {
+
+            ApiKeyEntry apiKeyEntry = apiKeyCache.get(keyId).orElseGet(() -> loadAndGetApiKey(keyId));
+
+           // ApiKey apiKey = apiKeyRepository.findByKeyId(keyId).orElseThrow(() -> new BadRequestException("Invalid or missing API key"));
+            if (apiKeyEntry==null || !apiKeyEntry.enabled() || !secretMatches(apiKeyEntry, rawSecret)) {
                 throw new BadRequestException("Invalid or missing API key");
             }
 
             var auth = new UsernamePasswordAuthenticationToken(keyId, null, List.of(new SimpleGrantedAuthority("API_KEY_ROLE")));
 
             SecurityContextHolder.getContext().setAuthentication(auth);
-            merchantContext.setMerchantId(apiKey.getMerchant().getId());
-            merchantContext.setKeyId(apiKey.getKeyId());
-            filterChain.doFilter(request,response);
+            merchantContext.setMerchantId(apiKeyEntry.merchantId());
+            merchantContext.setKeyId(apiKeyEntry.keyId());
+            filterChain.doFilter(request, response);
         } catch (Exception e) {
-            handlerExceptionResolver.resolveException(request,response,null,e);
+            handlerExceptionResolver.resolveException(request, response, null, e);
         }
 
     }
 
-    private boolean secretMatches(ApiKey apiKey, String rawSecret) {
-        if (passwordEncoder.matches(rawSecret,apiKey.getKeySecretHash())) {
-            log.info("MAtched success");
+    private ApiKeyEntry loadAndGetApiKey(String keyId) {
+        ApiKey apiKey = apiKeyRepository.findByKeyId(keyId).orElse(null);
+         if(apiKey==null)return null;
+        ApiKeyEntry apiKeyEntry = new ApiKeyEntry(
+                apiKey.getId(),
+                apiKey.getKeyId(),
+                apiKey.getKeySecretHash(),
+                apiKey.getPreviousKeySecretHash(),
+                apiKey.isEnabled(),
+                apiKey.getGracePeriodExpiresAt(),
+                apiKey.getMerchant().getId(),
+                apiKey.getEnvironment());
+        apiKeyCache.put(keyId,apiKeyEntry);
+
+           return apiKeyEntry;
+    }
+
+    private boolean secretMatches(ApiKeyEntry apiKeyEntry, String rawSecret) {
+        if (passwordEncoder.matches(rawSecret, apiKeyEntry.keySecretHash())) {
             return true;
         }
-
-        boolean isGracePeriod = apiKey.getGracePeriodExpiresAt() != null
-                && LocalDateTime.now().isAfter(apiKey.getGracePeriodExpiresAt());
-
-        return isGracePeriod
-                && apiKey.getPreviousKeySecretHash() != null
-                && passwordEncoder.matches(rawSecret, apiKey.getPreviousKeySecretHash());
+        return apiKeyEntry.isGracePeriodValid()
+                && apiKeyEntry.previousKeySecretHash() != null
+                && passwordEncoder.matches(rawSecret, apiKeyEntry.previousKeySecretHash());
     }
 
     private String[] decode(String header) {
@@ -92,6 +110,6 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
         int colon = decoded.indexOf(":");
         if (colon < 1) return null;
-        return new String[]{decoded.substring(0, colon), decoded.substring(colon+1)};
+        return new String[]{decoded.substring(0, colon), decoded.substring(colon + 1)};
     }
 }

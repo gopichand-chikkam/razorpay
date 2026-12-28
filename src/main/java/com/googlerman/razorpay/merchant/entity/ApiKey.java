@@ -21,33 +21,36 @@ public class ApiKey extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @Column(unique = true,nullable = false,length = 50)
+    @Column(unique = true, nullable = false, length = 50)
     private String keyId;
 
-    @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @JoinColumn(name = "merchant_id",nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "merchant_id", nullable = false)
     private Merchant merchant;
 
-    @Column(nullable = false,length = 200)
+    @Column(nullable = false, length = 200)
     private String keySecretHash;
 
-    @Column( length = 200)
+    @Column(length = 200)
     private String previousKeySecretHash;
 
     private String webhookSecretHash;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 10,nullable = false)
+    @Column(length = 10, nullable = false)
     private Environment environment;
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean enabled=true;
+    private boolean enabled = true;
 
     private LocalDateTime lastUsedAt;
 
     private LocalDateTime rotatedAt;
     private LocalDateTime gracePeriodExpiresAt;
 
+    public boolean isGracePeriodValid() {
+        return gracePeriodExpiresAt != null && LocalDateTime.now().isAfter(gracePeriodExpiresAt);
+    }
 
 }
