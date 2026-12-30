@@ -28,6 +28,7 @@ public class ApiKeyCacheImpl implements ApiKeyCache {
         try {
             String jsonApiKeyData = redisTemplate.opsForValue().get(API_KEY_PREFIX + apiKey);
             if (jsonApiKeyData != null) {
+                log.info("fetched the apikey from cache {}:"+ jsonApiKeyData);
                 return Optional.of(objectMapper.readValue(jsonApiKeyData, ApiKeyEntry.class));
             }
 

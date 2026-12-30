@@ -42,3 +42,11 @@ payment:
 jwt:
   secret-key: RazorpayLocalDev2026!SecureJwtKey@SpringBoot#HS256;
 
+
+app:
+  rate-limit:
+    method: fixed
+    use-case:
+      api-key:
+        request-per-minute: 2
+

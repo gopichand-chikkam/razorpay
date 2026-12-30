@@ -1,5 +1,8 @@
 package com.googlerman.razorpay.merchant.security;
 
+import com.googlerman.razorpay.common.exceptions.RateLimitException;
+import com.googlerman.razorpay.common.ratelimit.RateLimitResult;
+import com.googlerman.razorpay.common.ratelimit.RateLimiter;
 import com.googlerman.razorpay.merchant.cache.ApiKeyCache;
 import com.googlerman.razorpay.merchant.cache.ApiKeyEntry;
 import com.googlerman.razorpay.merchant.entity.ApiKey;
@@ -11,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,11 +38,11 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private final ApiKeyRepository apiKeyRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final HandlerExceptionResolver handlerExceptionResolver;
-
     private final MerchantContext merchantContext;
-
     private final ApiKeyCache apiKeyCache;
-
+    private final RateLimiter rateLimiter;
+    @Value("${app.rate-limit.method.use-case.api-key.request-per-minute:5}")
+    private Integer maximumAllowedRequest;
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         log.info("Incoming request :{}", request.getRequestURI());
@@ -65,6 +69,19 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             if (apiKeyEntry==null || !apiKeyEntry.enabled() || !secretMatches(apiKeyEntry, rawSecret)) {
                 throw new BadRequestException("Invalid or missing API key");
             }
+            RateLimitResult rateLimitResult= rateLimiter.check("apikey:"+keyId,maximumAllowedRequest,60);
+
+
+            if(!rateLimitResult.isAllowed()){
+                throw new RateLimitException("Too many requests",rateLimitResult.retryAfterSeconds());
+            }
+
+            response.setHeader("X-RateLimit-Limit", String.valueOf(maximumAllowedRequest));
+            response.setHeader("X-RateLimit-Remaining", String.valueOf(rateLimitResult.remaining()));
+
+
+
+
 
             var auth = new UsernamePasswordAuthenticationToken(keyId, null, List.of(new SimpleGrantedAuthority("API_KEY_ROLE")));
 
@@ -91,8 +108,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
                 apiKey.getMerchant().getId(),
                 apiKey.getEnvironment());
         apiKeyCache.put(keyId,apiKeyEntry);
-
-           return apiKeyEntry;
+        return apiKeyEntry;
     }
 
     private boolean secretMatches(ApiKeyEntry apiKeyEntry, String rawSecret) {
